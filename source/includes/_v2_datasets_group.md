@@ -140,6 +140,7 @@ print(output)
             "resolution_x": 0.028,
             "resolution_y": -0.0167,
             "timestep_duration": "PT3600.0S",
+            "formats": ["nc", "grb"],
             "links": {
                 "self": "https://api.tidetech.org/v2/datasets/currents/baltic_sea_currents/",
                 "points": "https://api.tidetech.org/v2/datasets/currents/baltic_sea_currents/points/",

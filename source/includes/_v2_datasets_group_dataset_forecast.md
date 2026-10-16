@@ -2,7 +2,7 @@
 
 **Summary:** download a dataset's most recent forecast
 
-**Description:** The /v2/datasets/{group}/{dataset}/forecast/ endpoint will download the most recent forecast as a NetCDF or (if available) GRIB dataset.
+**Description:** The /v2/datasets/{group}/{dataset}/forecast/ endpoint will download the most recent forecast as a NetCDF dataset, or in another format that the dataset's `formats` metadata lists: `grb` for GRIB, `s100` for an S-100 exchange set.
 
 The dataset contains all the parameters listed in `/v2/datasets/{group}/{dataset}/`, and all timesteps between forecast_timestep and end_timestep.
 
@@ -149,14 +149,30 @@ if (status_code(req) == 302) {
 The <em><b>/v2/datasets/{group}/{dataset}/forecast/</b></em> endpoint only supports the following combinations of <em><b>format</b></em> and <em><b>compress</b></em>:
 <ul>
     <li><em><b>nc</b></em> with no compression,
-    <li><em><b>grb</b></em> with no compression, or
-    <li><em><b>grb</b></em> with <em><b>bz2</b></em> compression.
+    <li><em><b>grb</b></em> with no compression,
+    <li><em><b>grb</b></em> with <em><b>bz2</b></em> compression, or
+    <li><em><b>s100</b></em> with no compression.
 </aside>
+
+**S-100 exchange sets**
+
+For a dataset whose `formats` include `s100`, `format=s100` downloads the forecast as an IHO S-100 exchange set,
+zipped and named after the forecast file, for example `liverpool_currents-20261013000000_20261020000000_20261013060000.zip`.
+The zip holds `S100_ROOT/CATALOG.XML`, its signature `S100_ROOT/CATALOG.SIGN`, an S-111 surface currents file under
+`S100_ROOT/S-111/` and an S-104 water levels file under `S100_ROOT/S-104/`. It is already a zip, so `compress` cannot
+be used with `format=s100`. S-104 heights are relative to the vertical datum the file declares. The exchange sets are
+signed with a test certificate, so they are not for use in ECDIS.
+
+``` shell
+curl --location --request GET "https://api.tidetech.org/v2/datasets/ports/liverpool_currents/forecast/?format=s100" \
+--user "my_api_key:my_api_secret" \
+--output liverpool_forecast.zip
+```
 
 **Responses**
 
 | Code | Description |
 | ---- | ----------- |
-| 200 | Returns raster data in GRIB or NetCDF format |
+| 200 | Returns raster data in NetCDF or GRIB format, or an S-100 exchange set zip |
 
 > The above command returns area data in GRIB or NetCDF format

@@ -13,6 +13,7 @@
 | **`end_timestep`** | The latest timestep in this dataset. Later timesteps represent forecast data. |
 | **`forecast_timestep`** | Data for timesteps later than this datetime are forecasts, and the data may change as new models are run. |
 | **`links`** | Links to other endpoints relating to this dataset. |
+| **`formats`** | The `format` values the forecast endpoint accepts for this dataset: `nc` always, `grb` when the forecast is available as GRIB, and `s100` when it is available as an S-100 exchange set. |
 | **`dataset_bounds`** | The minimum and maximum latitude and longitude bounding box of this dataset. |
 | **`parameters`** | A list of parameters this dataset contains. Each parameter is an object with the following fields: |
 | **`parameters.id`** | The ID of this parameter. Use this to refer to a parameter when requesting a subset of parameters through the API. |
