@@ -49,6 +49,15 @@
 | CHLA | Mass concentration of total chlorophyll in sea water | mg per m³
 
 
+## Ports
+
+| grib_code | description | unit |
+|-----------|-------------|------|
+| ELEV | Water level above chart datum | metres |
+| UOGRD | u-component of current | metres per second |
+| VOGRD | v-component of current | metres per second |
+
+
 ## Observations
 
 | grib_code | description | unit |
