@@ -21,102 +21,55 @@ Using an API Key and Secret solves these issues.
 ### HTTP Basic authentication
 
 ```shell
-curl --location --request GET https://api.tidetech.org/v2/auth/ \
---user "my_api_key:my_api_secret"
-```
-
-```javascript
-const axios = require("axios")
-
-const apikey = "my_api_key";
-const apisecret = "my_api_secret"
-const url = "https://api.tidetech.org/v2/auth/"
-
-axios.get(url, {
-  auth: {
-    username: apikey,
-    password: apisecret,
-  }
-}).then((response) => {
-  console.log(response.data)
-}).catch((error) => {
-  console.log(error)
-})
+curl https://api.tidetech.org/v2/auth/ \
+  --user "my_api_key:my_api_secret"
 ```
 
 ```python
 import requests
 
-apikey = "my_api_key"
-apisecret = "my_api_secret"
-url = "https://api.tidetech.org/v2/auth/"
+response = requests.get(
+    "https://api.tidetech.org/v2/auth/",
+    auth=("my_api_key", "my_api_secret"),
+)
+response.raise_for_status()
+print(response.json())
+```
 
-with requests.get(url, auth=(apikey, apisecret)) as r:
-  r.raise_for_status()
-  print(r.json())
+```javascript
+const credentials = Buffer.from("my_api_key:my_api_secret").toString("base64");
+
+const response = await fetch("https://api.tidetech.org/v2/auth/", {
+  headers: { Authorization: `Basic ${credentials}` },
+});
+if (!response.ok) {
+  throw new Error(`Request failed: ${response.status} ${response.statusText}`);
+}
+console.dir(await response.json(), { depth: null });
 ```
 
 ```csharp
-string apikey = "my_api_key";
-string apisecret = "my_api_secret";
-string url = "https://api.tidetech.org/v2/auth/";
+using System.Net.Http.Headers;
+using System.Text;
 
-var client = new RestClient(url);
-client.Authenticator = new HttpBasicAuthenticator(apikey, apisecret);
-client.Timeout = -1;
+using var client = new HttpClient();
+var credentials = Convert.ToBase64String(Encoding.UTF8.GetBytes("my_api_key:my_api_secret"));
+client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Basic", credentials);
 
-var request = new RestRequest(Method.GET);
-
-var response = client.Execute(request);
-Console.WriteLine(response.Content);
-```
-
-```go
-package main
-
-import (
-  "fmt"
-  "net/http"
-  "io/ioutil"
-)
-
-const (
-  apikey = "my_api_key"
-  apisecret = "my_api_secret"
-  url = "https://api.tidetech.org/v2/auth/"
-)
-
-func main() {
-
-  method := "GET"
-
-  client := &http.Client {}
-  req, err := http.NewRequest(method, url, nil)
-
-  if err != nil {
-    fmt.Println(err)
-  }
-  req.SetBasicAuth(apikey, apisecret)
-  res, _ := client.Do(req)
-  defer res.Body.Close()
-  body, _ := ioutil.ReadAll(res.Body)
-
-  fmt.Println(string(body))
-}
+using var response = await client.GetAsync("https://api.tidetech.org/v2/auth/");
+response.EnsureSuccessStatusCode();
+Console.WriteLine(await response.Content.ReadAsStringAsync());
 ```
 
 ```r
-library('httr')
-library('jsonlite')
+library(httr)
 
-apikey <- "my_api_key"
-apisecret <- "my_api_secret"
-url <- "https://api.tidetech.org/v2/auth/"
-
-req <- GET(url, authenticate(apikey, apisecret, type="basic"))
-output <- prettify(content(req, "text"))
-
-print(output)
+response <- GET(
+  "https://api.tidetech.org/v2/auth/",
+  authenticate("my_api_key", "my_api_secret")
+)
+stop_for_status(response)
+str(content(response))
 ```
 
 > Make sure to replace `my_api_key` and `my_api_secret` with your API Key and Secret.
@@ -133,89 +86,45 @@ print(output)
 }
 ```
 
-Using HTTP Basic authentication is the simplest authentication method, and is widely supported. You can use an API Key and Secret, which  attached to your organisation authenticate using your email address and password, or you can use an API key and secret attached to your organisation.
+Using HTTP Basic authentication is the simplest authentication method, and is widely supported. Send your API key and secret as the username and password, or your email address and password.
 
 
 ## Anonymous access
 
 ```shell
-curl --location --request GET https://api.tidetech.org/v2/auth/
+curl https://api.tidetech.org/v2/auth/
 ```
 
 ```python
 import requests
 
-url = "https://api.tidetech.org/v2/auth/"
-
-with requests.get(url) as r:
-  r.raise_for_status()
-  print(r.json())
+response = requests.get("https://api.tidetech.org/v2/auth/")
+response.raise_for_status()
+print(response.json())
 ```
 
 ```javascript
-const axios = require("axios")
-
-const url = "https://api.tidetech.org/v2/auth/"
-
-axios.get(url)
-  .then((response) => {
-    console.log(response.data)
-  }).catch((error) => {
-    console.log(error)
-  })
+const response = await fetch("https://api.tidetech.org/v2/auth/");
+if (!response.ok) {
+  throw new Error(`Request failed: ${response.status} ${response.statusText}`);
+}
+console.dir(await response.json(), { depth: null });
 ```
 
 ```csharp
-string url = "https://api.tidetech.org/v2/auth/";
+using var client = new HttpClient();
 
-var client = new RestClient(url);
-client.Timeout = -1;
-
-var request = new RestRequest(Method.GET);
-
-var response = client.Execute(request);
-Console.WriteLine(response.Content);
-```
-
-```go
-package main
-
-import (
-  "fmt"
-  "net/http"
-  "io/ioutil"
-)
-
-const url = "https://api.tidetech.org/v2/auth/"
-
-func main() {
-
-  method := "GET"
-
-  client := &http.Client {}
-  req, err := http.NewRequest(method, url, nil)
-
-  if err != nil {
-    fmt.Println(err)
-  }
-  res, _ := client.Do(req)
-  defer res.Body.Close()
-  body, _ := ioutil.ReadAll(res.Body)
-
-  fmt.Println(string(body))
-}
+using var response = await client.GetAsync("https://api.tidetech.org/v2/auth/");
+response.EnsureSuccessStatusCode();
+Console.WriteLine(await response.Content.ReadAsStringAsync());
 ```
 
 ```r
-library('httr')
-library('jsonlite')
+library(httr)
 
-url <- "https://api.tidetech.org/v2/auth/"
-
-req <- GET(url)
-output <- prettify(content(req, as="text"))
-
-print(output)
+response <- GET("https://api.tidetech.org/v2/auth/")
+stop_for_status(response)
+str(content(response))
 ```
 
 > The above command returns json structured like this:

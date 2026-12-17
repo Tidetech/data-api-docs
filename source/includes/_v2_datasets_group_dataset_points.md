@@ -13,212 +13,122 @@ Content-Type: application/json headers set.
 **Method** `POST`
 
 
-``` shell
-curl --location --request POST https://api.tidetech.org/v2/datasets/waves/global_waves/points/ \
---user "my_api_key:my_api_secret" \
---header "Content-Type: application/json" \
---data-raw '{
+```shell
+curl https://api.tidetech.org/v2/datasets/waves/global_waves/points/ \
+  --user "my_api_key:my_api_secret" \
+  --header "Content-Type: application/json" \
+  --data '{
     "points": [
-        {
-            "id": "point01",
-            "point": {
-                "coordinates": [-8.695, 50.079],
-                "type": "Point"
-            },
-            "timestep": "2025-05-27T06:00:00Z",
-            "parameters": [
-            	"HTSGW",
-            	"DIRPW"
-            ]
-        }
+      {
+        "id": "point01",
+        "point": {"type": "Point", "coordinates": [-8.695, 50.079]},
+        "timestep": "2026-12-01T06:00:00Z",
+        "parameters": ["HTSGW", "DIRPW"]
+      }
     ]
-}'
+  }'
 ```
 
-``` javascript
-const axios = require("axios")
-const apikey = "my_api_key"
-const apisecret = "my_api_secret"
-const url = "https://api.tidetech.org/v2/datasets/waves/global_waves/points/"
-const payload = {
-    "points": [
-        {
-            "id": "point01",
-            "point": {
-                "coordinates": [-8.695, 50.079],
-                "type": "Point"
-            },
-            "timestep": "2025-05-27T06:00:00Z",
-            "parameters": [
-                "HTSGW",
-                "DIRPW"
-            ]
-        }
-    ]
-}
-
-axios.post(url, payload, {
-    auth: {
-        username: apikey,
-        password: apisecret,
-    }
-}).then((response) => {
-    console.log(JSON.stringify(response.data))
-}).catch((error) => {
-    console.log(error);
-})
-```
-
-``` python
+```python
 import requests
 
-apikey = "my_api_key"
-apisecret = "my_api_secret"
-url = "https://api.tidetech.org/v2/datasets/waves/global_waves/points/"
 payload = {
     "points": [
         {
             "id": "point01",
-            "point": {
-                "coordinates": [-8.695, 50.079],
-                "type": "Point"
-            },
-            "timestep": "2025-05-27T06:00:00Z",
-            "parameters": [
-                "HTSGW",
-                "DIRPW"
-            ]
-        }
-    ]
+            "point": {"type": "Point", "coordinates": [-8.695, 50.079]},
+            "timestep": "2026-12-01T06:00:00Z",
+            "parameters": ["HTSGW", "DIRPW"],
+        },
+    ],
 }
 
-with requests.post(url, json=payload, auth=(apikey, apisecret)) as r:
-    r.raise_for_status()
-    print(r.json())
+response = requests.post(
+    "https://api.tidetech.org/v2/datasets/waves/global_waves/points/",
+    json=payload,
+    auth=("my_api_key", "my_api_secret"),
+)
+response.raise_for_status()
+print(response.json())
 ```
 
-``` csharp
-string apikey = "my_api_key";
-string apisecret = "my_api_secret";
-string url = "https://api.tidetech.org/v2/datasets/waves/global_waves/points/";
-var payload = "{" +
-    "\"points\": [" +
-        "{" +
-            "\"id\": \"point01\"," +
-            "\"point\": {" +
-                "\"coordinates\": [-8.695, 50.079]," +
-                "\"type\": \"Point\"" +
-            "}," +
-            "\"timestep\": \"2025-05-27T06:00:00Z\"," +
-            "\"parameters\": [" +
-                "\"HTSGW\"," +
-                "\"DIRPW\"" +
-            "]" +
-        "}" +
-    "]" +
-"}";
-
-var client = new RestClient(url);
-client.Authenticator = new HttpBasicAuthenticator(apikey, apisecret);
-client.Timeout = -1;
-
-var request = new RestRequest(Method.POST);
-request.AddHeader("Content-Type", "application/json");
-request.AddJsonBody(payload);
-
-IRestResponse response = client.Execute(request);
-Console.WriteLine(response.Content);
-```
-
-``` go
-package main
-
-import (
-    "fmt"
-    "strings"
-    "net/http"
-    "io/ioutil"
-)
-
-const (
-    apikey = "my_api_key"
-    apisecret = "my_api_secret"
-    url = "https://api.tidetech.org/v2/datasets/waves/global_waves/points/"
-)
-
-func main() {
-
-    method := "POST"
-
-    payload := strings.NewReader(`
+```javascript
+const credentials = Buffer.from("my_api_key:my_api_secret").toString("base64");
+const payload = {
+  points: [
     {
-        "points": [
-            {
-                "id": "point01",
-                "point": {
-                    "coordinates": [-8.695, 50.079],
-                    "type": "Point"
-                },
-                "timestep": "2025-05-27T06:00:00Z",
-                "parameters": [
-                    "HTSGW",
-                    "DIRPW"
-                ]
-            }
-        ]
-    }
-    `)
+      id: "point01",
+      point: { type: "Point", coordinates: [-8.695, 50.079] },
+      timestep: "2026-12-01T06:00:00Z",
+      parameters: ["HTSGW", "DIRPW"],
+    },
+  ],
+};
 
-    client := &http.Client {}
-    req, err := http.NewRequest(method, url, payload)
-
-    if err != nil {
-        fmt.Println(err)
-    }
-    req.SetBasicAuth(apikey, apisecret)
-    req.Header.Add("Content-Type", "application/json")
-    res, err := client.Do(req)
-    defer res.Body.Close()
-    body, err := ioutil.ReadAll(res.Body)
-
-    fmt.Println(string(body))
+const response = await fetch("https://api.tidetech.org/v2/datasets/waves/global_waves/points/", {
+  method: "POST",
+  headers: {
+    Authorization: `Basic ${credentials}`,
+    "Content-Type": "application/json",
+  },
+  body: JSON.stringify(payload),
+});
+if (!response.ok) {
+  throw new Error(`Request failed: ${response.status} ${response.statusText}`);
 }
+console.dir(await response.json(), { depth: null });
+```
+
+```csharp
+using System.Net.Http.Headers;
+using System.Net.Http.Json;
+using System.Text;
+
+using var client = new HttpClient();
+var credentials = Convert.ToBase64String(Encoding.UTF8.GetBytes("my_api_key:my_api_secret"));
+client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Basic", credentials);
+
+var payload = new
+{
+    points = new[]
+    {
+        new
+        {
+            id = "point01",
+            point = new { type = "Point", coordinates = new[] { -8.695, 50.079 } },
+            timestep = "2026-12-01T06:00:00Z",
+            parameters = new[] { "HTSGW", "DIRPW" },
+        },
+    },
+};
+
+using var response = await client.PostAsJsonAsync("https://api.tidetech.org/v2/datasets/waves/global_waves/points/", payload);
+response.EnsureSuccessStatusCode();
+Console.WriteLine(await response.Content.ReadAsStringAsync());
 ```
 
 ```r
-library('httr')
-library('jsonlite')
+library(httr)
 
-apikey <- "my_api_key"
-apisecret <- "my_api_secret"
-url <- "https://api.tidetech.org/v2/datasets/waves/global_waves/points/"
+payload <- list(
+  points = list(
+    list(
+      id = "point01",
+      point = list(type = "Point", coordinates = c(-8.695, 50.079)),
+      timestep = "2026-12-01T06:00:00Z",
+      parameters = c("HTSGW", "DIRPW")
+    )
+  )
+)
 
-payload <- '{
-    "points": [
-        {
-            "id": "point01",
-            "point": {
-                "coordinates": [-8.695, 50.079],
-                "type": "Point"
-            },
-            "timestep": "2025-05-27T06:00:00Z",
-            "parameters": [
-                "HTSGW",
-                "DIRPW"
-            ]
-        }
-    ]
-}'
-
-req <- POST(
-    url,
-    authenticate(apikey, apisecret, type="basic"),
-    encode="json",
-    body=fromJSON(payload))
-
-output <- prettify(content(req, "text"))
-
-print(output)
+response <- POST(
+  "https://api.tidetech.org/v2/datasets/waves/global_waves/points/",
+  authenticate("my_api_key", "my_api_secret"),
+  body = payload,
+  encode = "json"
+)
+stop_for_status(response)
+str(content(response))
 ```
 
 > Make sure to replace `my_api_key` and `my_api_secret` with your API Key and Secret.
@@ -253,40 +163,25 @@ Each request sent is only allowed to contain up to a maximum of 500 points. If y
 
 > The above command returns json containing GeoJSON point data:
 
-``` json
+```json
 {
     "data": {
         "type": "FeatureCollection",
         "features": [
             {
                 "type": "Feature",
-                "id": "multipoint",
+                "id": "point01",
                 "geometry": {
-                    "type": "MultiPoint",
-                    "coordinates": [
-                        [
-                            -8.695,
-                            50.079
-                        ],
-                        [
-                            -1.472,
-                            50.1438
-                        ]
-                    ]
+                    "type": "Point",
+                    "coordinates": [-8.695, 50.079]
                 },
                 "properties": {
                     "dataset": "global_waves",
-                    "timestep": "2020-05-27T06:00:00+00:00",
-                    "values": [
-                        {
-                            "HTSGW": 2.0299999713897705,
-                            "DIRPW": 277.5
-                        },
-                        {
-                            "HTSGW": 0.7599999904632568,
-                            "DIRPW": 262.5
-                        }
-                    ]
+                    "timestep": "2026-12-01T06:00:00+00:00",
+                    "values": {
+                        "HTSGW": 4.54,
+                        "DIRPW": 247.5
+                    }
                 }
             }
         ]

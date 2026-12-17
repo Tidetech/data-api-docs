@@ -12,102 +12,55 @@ endpoints that extract data.
 
 
 ```shell
-curl --location --request GET https://api.tidetech.org/v2/datasets/currents/ \
---user "my_api_key:my_api_secret"
-```
-
-```javascript
-const axios = require("axios")
-
-const apikey = "my_api_key";
-const apisecret = "my_api_secret"
-const url = "https://api.tidetech.org/v2/datasets/currents/"
-
-axios.get(url, {
-  auth: {
-    username: apikey,
-    password: apisecret,
-  }
-}).then((response) => {
-  console.log(response.data)
-}).catch((error) => {
-  console.log(error)
-})
+curl https://api.tidetech.org/v2/datasets/currents/ \
+  --user "my_api_key:my_api_secret"
 ```
 
 ```python
 import requests
 
-apikey = "my_api_key"
-apisecret = "my_api_secret"
-url = "https://api.tidetech.org/v2/datasets/currents/"
+response = requests.get(
+    "https://api.tidetech.org/v2/datasets/currents/",
+    auth=("my_api_key", "my_api_secret"),
+)
+response.raise_for_status()
+print(response.json())
+```
 
-with requests.get(url, auth=(apikey, apisecret)) as r:
-  r.raise_for_status()
-  print(r.json())
+```javascript
+const credentials = Buffer.from("my_api_key:my_api_secret").toString("base64");
+
+const response = await fetch("https://api.tidetech.org/v2/datasets/currents/", {
+  headers: { Authorization: `Basic ${credentials}` },
+});
+if (!response.ok) {
+  throw new Error(`Request failed: ${response.status} ${response.statusText}`);
+}
+console.dir(await response.json(), { depth: null });
 ```
 
 ```csharp
-string apikey = "my_api_key";
-string apisecret = "my_api_secret";
-string url = "https://api.tidetech.org/v2/datasets/currents/";
+using System.Net.Http.Headers;
+using System.Text;
 
-var client = new RestClient(url);
-client.Authenticator = new HttpBasicAuthenticator(apikey, apisecret);
-client.Timeout = -1;
+using var client = new HttpClient();
+var credentials = Convert.ToBase64String(Encoding.UTF8.GetBytes("my_api_key:my_api_secret"));
+client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Basic", credentials);
 
-var request = new RestRequest(Method.GET);
-
-var response = client.Execute(request);
-Console.WriteLine(response.Content);
-```
-
-```go
-package main
-
-import (
-  "fmt"
-  "net/http"
-  "io/ioutil"
-)
-
-const (
-  apikey = "my_api_key"
-  apisecret = "my_api_secret"
-  url = "https://api.tidetech.org/v2/datasets/currents/"
-)
-
-func main() {
-
-  method := "GET"
-
-  client := &http.Client {}
-  req, err := http.NewRequest(method, url, nil)
-
-  if err != nil {
-    fmt.Println(err)
-  }
-  req.SetBasicAuth(apikey, apisecret)
-  res, _ := client.Do(req)
-  defer res.Body.Close()
-  body, _ := ioutil.ReadAll(res.Body)
-
-  fmt.Println(string(body))
-}
+using var response = await client.GetAsync("https://api.tidetech.org/v2/datasets/currents/");
+response.EnsureSuccessStatusCode();
+Console.WriteLine(await response.Content.ReadAsStringAsync());
 ```
 
 ```r
-library('httr')
-library('jsonlite')
+library(httr)
 
-apikey <- "my_api_key"
-apisecret <- "my_api_secret"
-url <- "https://api.tidetech.org/v2/datasets/currents/"
-
-req <- GET(url, authenticate(apikey, apisecret, type="basic"))
-output <- prettify(content(req, "text"))
-
-print(output)
+response <- GET(
+  "https://api.tidetech.org/v2/datasets/currents/",
+  authenticate("my_api_key", "my_api_secret")
+)
+stop_for_status(response)
+str(content(response))
 ```
 
 > Make sure to replace `my_api_key` and `my_api_secret` with your API Key and Secret.

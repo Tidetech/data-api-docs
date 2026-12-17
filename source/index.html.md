@@ -26,6 +26,7 @@ includes:
     - v2_datasets_group_dataset_area
     - v2_datasets_group_dataset_forecast
     - metadata
+    - formats
     - parameters
     - errors
 

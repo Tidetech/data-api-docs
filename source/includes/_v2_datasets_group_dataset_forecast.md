@@ -2,7 +2,7 @@
 
 **Summary:** download a dataset's most recent forecast
 
-**Description:** The /v2/datasets/{group}/{dataset}/forecast/ endpoint will download the most recent forecast as a NetCDF dataset, or in another format that the dataset's `formats` metadata lists: `grb` for GRIB, `s100` for an S-100 exchange set.
+**Description:** The /v2/datasets/{group}/{dataset}/forecast/ endpoint downloads the most recent forecast as NetCDF, GRIB or an S-100 exchange set. NetCDF is available for every dataset; GRIB and S-100 are available where the dataset's `formats` metadata lists them.
 
 The dataset contains all the parameters listed in `/v2/datasets/{group}/{dataset}/`, and all timesteps between forecast_timestep and end_timestep.
 
@@ -19,118 +19,67 @@ The <b><em>global_ocean_surface_temperature</em></b> dataset grid size is too la
 </aside>
 
 
-``` shell
-curl --location --request GET https://api.tidetech.org/v2/datasets/currents/solent_currents/forecast/ \
---user "my_api_key:my_api_secret" \
---output solent_forecast.nc
+```shell
+curl https://api.tidetech.org/v2/datasets/currents/solent_currents/forecast/ \
+  --location \
+  --fail \
+  --user "my_api_key:my_api_secret" \
+  --output solent_forecast.nc
 ```
 
-``` javascript
-const fs = require("fs")
-const axios = require("axios")
-const apikey = "my_api_key"
-const apisecret = "my_api_secret"
-
-axios.get("https://api.tidetech.org/v2/datasets/currents/solent_currents/forecast/", data, {
-    responseType: "stream",
-    auth: {
-        username: apikey,
-        password: apisecret,
-    }
-}).then((response) => {
-    response.data.pipe(fs.createWriteStream("solent_forecast.nc"))
-}).catch((error) => {
-    console.log(error);
-})
-```
-
-``` python
+```python
 import requests
 
-apikey = "my_api_key"
-apisecret = "my_api_secret"
-url = "https://api.tidetech.org/v2/datasets/currents/solent_currents/forecast/"
-
-with requests.get(url, auth=(apikey, apisecret), stream=True) as r:
-    r.raise_for_status()
-    with open("solent_forecast.nc", "wb") as f:
-        for chunk in r.iter_content(chunk_size=1024*1024):
-            f.write(chunk)
+with requests.get(
+    "https://api.tidetech.org/v2/datasets/currents/solent_currents/forecast/",
+    auth=("my_api_key", "my_api_secret"),
+    stream=True,
+) as response:
+    response.raise_for_status()
+    with open("solent_forecast.nc", "wb") as file:
+        for chunk in response.iter_content(chunk_size=1024 * 1024):
+            file.write(chunk)
 ```
 
-``` csharp
-var apikey = "my_api_key";
-var apisecret = "my_api_secret";
+```javascript
+import { writeFile } from "node:fs/promises";
 
-var client = new RestClient("https://api.tidetech.org/v2/datasets/currents/solent_currents/forecast/");
-client.Authenticator = new HttpBasicAuthenticator(apikey, apisecret);
-client.Timeout = -1;
+const credentials = Buffer.from("my_api_key:my_api_secret").toString("base64");
 
-var request = new RestRequest(Method.GET);
-
-var response = client.DownloadData(request);
-File.WriteAllBytes("solent_forecast.nc", response);
-```
-
-``` go
-package main
-
-import (
-    "fmt"
-    "net/http"
-    "io/ioutil"
-)
-
-const (
-    apikey = "my_api_key"
-    apisecret = "my_api_secret"
-)
-
-func main() {
-
-    url := "https://api.tidetech.org/v2/datasets/currents/solent_currents/forecast/"
-    method := "GET"
-
-    client := &http.Client {}
-    req, err := http.NewRequest(method, url, nil)
-
-    if err != nil {
-        fmt.Println(err)
-    }
-    req.SetBasicAuth(apikey, apisecret)
-    res, err := client.Do(req)
-    defer res.Body.Close()
-    data, _ := ioutil.ReadAll(res.Body)
-
-    ioutil.WriteFile("solent_forecast.nc", data, 0777)
+const response = await fetch("https://api.tidetech.org/v2/datasets/currents/solent_currents/forecast/", {
+  headers: { Authorization: `Basic ${credentials}` },
+});
+if (!response.ok) {
+  throw new Error(`Request failed: ${response.status} ${response.statusText}`);
 }
+await writeFile("solent_forecast.nc", response.body);
+```
+
+```csharp
+using System.Net.Http.Headers;
+using System.Text;
+
+using var client = new HttpClient();
+var credentials = Convert.ToBase64String(Encoding.UTF8.GetBytes("my_api_key:my_api_secret"));
+client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Basic", credentials);
+
+using var response = await client.GetAsync(
+    "https://api.tidetech.org/v2/datasets/currents/solent_currents/forecast/",
+    HttpCompletionOption.ResponseHeadersRead);
+response.EnsureSuccessStatusCode();
+await using var file = File.Create("solent_forecast.nc");
+await response.Content.CopyToAsync(file);
 ```
 
 ```r
-library('httr')
+library(httr)
 
-apikey <- "my_api_key"
-apisecret <- "my_api_secret"
-url <- "https://api.tidetech.org/v2/datasets/currents/solent_currents/forecast/"
-path <- "solent_forecast.nc"
-
-req <- GET(
-    url,
-    authenticate(apikey, apisecret, type="basic"),
-    config(http_content_decoding=0, followlocation=0),
-    write_disk(path, overwrite=TRUE))
-if (status_code(req) == 302) {
-    req2 <- GET(
-        req$headers$location,
-        add_headers(prefer = "respond-async"),
-        config(http_content_decoding=0, followlocation=0),
-        write_disk(path, overwrite=TRUE),
-        progress())
-
-    stop_for_status(req2)
-} else {
-    stop_for_status(req)
-}
+response <- GET(
+  "https://api.tidetech.org/v2/datasets/currents/solent_currents/forecast/",
+  authenticate("my_api_key", "my_api_secret"),
+  write_disk("solent_forecast.nc", overwrite = TRUE)
+)
+stop_for_status(response)
 ```
 
 > Make sure to replace `my_api_key` and `my_api_secret` with your API Key and Secret.
@@ -142,8 +91,8 @@ if (status_code(req) == 302) {
 | ---- | ---------- | ----------- | -------- | ---- |
 | group | path | dataset group id | Yes | string |
 | dataset | path | dataset id | Yes | string |
-| compress | query | file compression type | No | string |
-| format | query | file format | No | string |
+| compress | query | "bz2" compression, GRIB only | No | string |
+| format | query | "nc", "grb" or "s100" file format, see [File formats](#file-formats) | No | string |
 
 <aside class="notice">
 The <em><b>/v2/datasets/{group}/{dataset}/forecast/</b></em> endpoint only supports the following combinations of <em><b>format</b></em> and <em><b>compress</b></em>:
@@ -156,17 +105,71 @@ The <em><b>/v2/datasets/{group}/{dataset}/forecast/</b></em> endpoint only suppo
 
 **S-100 exchange sets**
 
-For a dataset whose `formats` include `s100`, `format=s100` downloads the forecast as an IHO S-100 exchange set,
-zipped and named after the forecast file, for example `liverpool_currents-20261013000000_20261020000000_20261013060000.zip`.
-The zip holds `S100_ROOT/CATALOG.XML`, its signature `S100_ROOT/CATALOG.SIGN`, an S-111 surface currents file under
-`S100_ROOT/S-111/` and an S-104 water levels file under `S100_ROOT/S-104/`. It is already a zip, so `compress` cannot
-be used with `format=s100`. S-104 heights are relative to the vertical datum the file declares. The exchange sets are
-signed with a test certificate, so they are not for use in ECDIS.
+`format=s100` downloads the forecast as an S-100 exchange set: a zip of S-111 surface currents and S-104 water levels. See [S-100 exchange sets](#s-100-exchange-sets) for its contents and signing.
 
-``` shell
-curl --location --request GET "https://api.tidetech.org/v2/datasets/ports/liverpool_currents/forecast/?format=s100" \
---user "my_api_key:my_api_secret" \
---output liverpool_forecast.zip
+```shell
+curl "https://api.tidetech.org/v2/datasets/ports/liverpool_currents/forecast/?format=s100" \
+  --location \
+  --fail \
+  --user "my_api_key:my_api_secret" \
+  --output liverpool_forecast.zip
+```
+
+```python
+import requests
+
+with requests.get(
+    "https://api.tidetech.org/v2/datasets/ports/liverpool_currents/forecast/",
+    params={"format": "s100"},
+    auth=("my_api_key", "my_api_secret"),
+    stream=True,
+) as response:
+    response.raise_for_status()
+    with open("liverpool_forecast.zip", "wb") as file:
+        for chunk in response.iter_content(chunk_size=1024 * 1024):
+            file.write(chunk)
+```
+
+```javascript
+import { writeFile } from "node:fs/promises";
+
+const credentials = Buffer.from("my_api_key:my_api_secret").toString("base64");
+
+const response = await fetch("https://api.tidetech.org/v2/datasets/ports/liverpool_currents/forecast/?format=s100", {
+  headers: { Authorization: `Basic ${credentials}` },
+});
+if (!response.ok) {
+  throw new Error(`Request failed: ${response.status} ${response.statusText}`);
+}
+await writeFile("liverpool_forecast.zip", response.body);
+```
+
+```csharp
+using System.Net.Http.Headers;
+using System.Text;
+
+using var client = new HttpClient();
+var credentials = Convert.ToBase64String(Encoding.UTF8.GetBytes("my_api_key:my_api_secret"));
+client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Basic", credentials);
+
+using var response = await client.GetAsync(
+    "https://api.tidetech.org/v2/datasets/ports/liverpool_currents/forecast/?format=s100",
+    HttpCompletionOption.ResponseHeadersRead);
+response.EnsureSuccessStatusCode();
+await using var file = File.Create("liverpool_forecast.zip");
+await response.Content.CopyToAsync(file);
+```
+
+```r
+library(httr)
+
+response <- GET(
+  "https://api.tidetech.org/v2/datasets/ports/liverpool_currents/forecast/",
+  query = list(format = "s100"),
+  authenticate("my_api_key", "my_api_secret"),
+  write_disk("liverpool_forecast.zip", overwrite = TRUE)
+)
+stop_for_status(response)
 ```
 
 **Responses**
@@ -175,4 +178,4 @@ curl --location --request GET "https://api.tidetech.org/v2/datasets/ports/liverp
 | ---- | ----------- |
 | 200 | Returns raster data in NetCDF or GRIB format, or an S-100 exchange set zip |
 
-> The above command returns area data in GRIB or NetCDF format
+> The above commands download the forecast as a NetCDF or GRIB file, or an S-100 exchange set zip
