@@ -34,11 +34,9 @@ The exchange set is a zip named after the forecast, for example `liverpool_curre
 
 The datasets conform to S-111 Edition 2.0.0 and S-104 Edition 2.0.0, and the catalogue to S-100 Edition 5.2. Each forecast is issued as a new set of datasets, with the forecast issue time in every dataset file name. S-104 water levels are relative to local chart datum, the same reference as the `ELEV` parameter in the NetCDF forecast.
 
-### Signing and navigational use
+### Signing
 
 Exchange sets are issued under Tidetech's IHO producer code, `00SY`, which appears in dataset file names. They are signed with a self-signed Tidetech certificate until Tidetech's IHO-signed certificate is issued. The certificate will change at that point; the signing key, and so the public key below, will not.
-
-The datasets are marked as not for navigation.
 
 The signing certificate is included in `S100_ROOT/CATALOG.SIGN`. To confirm that an exchange set was signed by Tidetech, check the certificate against these details:
 
